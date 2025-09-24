@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: sports_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: system
+      MYSQL_DATABASE: sportsdb
+      MYSQL_USER: root
+      MYSQL_PASSWORD: system
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - sports_network
+
+  backend:
+    build:
+      context: ./sportsbackend/sportsbackend
+      dockerfile: Dockerfile
+    container_name: sports_backend
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: project
+      DB_USER: root
+      DB_PASSWORD: system
+    ports:
+      - "8082:8082"
+    depends_on:
+      - mysql
+    networks:
+      - sports_network
+
+  frontend:
+    build:
+      context: ./SportsRegistration
+      dockerfile: Dockerfile
+    container_name: sports_frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - sports_network
+
+volumes:
+  mysql_data:
+
+networks:
+  sports_network:
+    driver: bridge
